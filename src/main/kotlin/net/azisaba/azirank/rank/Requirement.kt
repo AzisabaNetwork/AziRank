@@ -6,6 +6,7 @@ data class PlayerStats(
     val playtimeSeconds: Long?,
     val mcmmoPowerLevel: Long?,
     val taxPoints: Long?,
+    val votePoints: Long? = null,
 )
 
 sealed interface Requirement {
@@ -30,5 +31,10 @@ sealed interface Requirement {
     data class TaxOffice(override val required: Long) : Requirement {
         override val descriptionKey get() = "requirement-taxoffice"
         override fun current(stats: PlayerStats) = stats.taxPoints
+    }
+
+    data class VotePoints(override val required: Long) : Requirement {
+        override val descriptionKey get() = "requirement-vote-points"
+        override fun current(stats: PlayerStats) = stats.votePoints
     }
 }

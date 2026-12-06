@@ -57,6 +57,7 @@ class RankManager(private val plugin: AziRank) {
             playtimeSeconds = plugin.tracker.getOnline(uuid) ?: plugin.db.getPlaytime(uuid),
             mcmmoPowerLevel = mcmmo ?: if (!online && reqs.any { it is Requirement.McMMOPowerLevel }) plugin.mcmmo.getPowerLevelOffline(uuid) else null,
             taxPoints = if (reqs.any { it is Requirement.TaxOffice }) plugin.taxOffice.getPoints(uuid) else null,
+            votePoints = if (reqs.any { it is Requirement.VotePoints }) plugin.taxOffice.getVotePoints(uuid) else null,
         )
     }
 

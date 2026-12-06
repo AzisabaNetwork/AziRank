@@ -39,6 +39,8 @@ class AziRankConfig(
     val rankups: Map<String, Rankup>,
     val messages: Map<String, String>,
 ) {
+    val usesVotePoints = rankups.values.any { rankup -> rankup.requirements.any { it is Requirement.VotePoints } }
+
     fun message(key: String): String = messages[key] ?: key
 
     companion object {
@@ -114,6 +116,7 @@ class AziRankConfig(
                         "playtime" -> Requirement.Playtime(Durations.parseToSeconds(raw))
                         "mcmmo-power-level" -> Requirement.McMMOPowerLevel(raw.trim().toLong())
                         "taxoffice" -> Requirement.TaxOffice(raw.trim().toLong())
+                        "vote-points" -> Requirement.VotePoints(raw.trim().toLong().also { require(it >= 0) })
                         else -> {
                             logger.warning("$path.requirements.$key: unknown requirement; ignored")
                             null
