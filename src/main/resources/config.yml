@@ -47,7 +47,8 @@ ranks:
 # requirements:
 #   playtime:            合計プレイ時間 (例: 1d 2h 30m / 90m / 数字のみは分)
 #   mcmmo-power-level:   mcMMO のパワーレベル
-#   taxoffice:           TaxOffice のポイント
+#   taxoffice:           TaxOffice の納税ポイント
+#   vote-points:         TaxOffice 1.2.0 以降の投票ポイント (例: vote-points: 10)
 # commands: コンソールから実行。%player% = プレイヤー名, %uuid% = UUID
 rankups:
   rank2:
@@ -141,6 +142,7 @@ messages:
   requirement-playtime: "プレイ時間"
   requirement-mcmmo: "mcMMO パワーレベル"
   requirement-taxoffice: "納税ポイント"
+  requirement-vote-points: "投票ポイント"
   top-header: "<green>----- プレイ時間ランキング (<page>/<pages>) -----"
   top-line: "<gold><rank>. <aqua><player> <gray>- <white><playtime>"
   player-not-found: "<red>プレイヤー <player> が見つかりません。"

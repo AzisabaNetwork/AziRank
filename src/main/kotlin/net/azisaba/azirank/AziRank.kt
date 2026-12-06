@@ -47,7 +47,7 @@ class AziRank : JavaPlugin() {
         }
         Bukkit.getScheduler().runTask(this, Runnable {
             mcmmo.init()
-            taxOffice.init()
+            taxOffice.init(cfg.usesVotePoints)
         })
 
         server.pluginManager.registerEvents(PlayerListener(this), this)
@@ -102,7 +102,7 @@ class AziRank : JavaPlugin() {
         }
         cfg = newCfg
         mcmmo.init()
-        taxOffice.init()
+        taxOffice.init(cfg.usesVotePoints)
         scheduleTasks()
     }
 

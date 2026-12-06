@@ -43,32 +43,56 @@ class McMMOHook(private val logger: Logger) {
 }
 
 class TaxOfficeHook(private val logger: Logger) {
-    private var manager: Any? = null
-    private var getPoints: Method? = null
+    private class PointsReader(private val manager: Any) {
+        private val method = manager.javaClass.getMethod("getPoints", UUID::class.java)
 
-    val available get() = getPoints != null
+        fun getPoints(uuid: UUID): Long? = (method.invoke(manager, uuid) as? Number)?.toLong()
+    }
 
-    fun init() {
-        manager = null
-        getPoints = null
-        val plugin = Bukkit.getPluginManager().getPlugin("TaxOffice")
-        if (plugin?.isEnabled != true) {
+    @Volatile
+    private var taxPoints: PointsReader? = null
+
+    @Volatile
+    private var votePoints: PointsReader? = null
+
+    val available get() = taxPoints != null
+
+    fun init(useVotePoints: Boolean) {
+        val plugin = Bukkit.getPluginManager().getPlugin("TaxOffice")?.takeIf { it.isEnabled }
+        if (plugin == null) {
+            taxPoints = null
+            votePoints = null
             logger.warning("TaxOffice not found; taxoffice requirements will never be met")
+            if (useVotePoints) logger.warning("TaxOffice not found; vote-points requirements will never be met")
             return
         }
-        try {
-            val m = plugin.javaClass.getMethod("getPointsManager").invoke(plugin)
-            getPoints = m.javaClass.getMethod("getPoints", UUID::class.java)
-            manager = m
+        taxPoints = try {
+            PointsReader(plugin.javaClass.getMethod("getPointsManager").invoke(plugin))
         } catch (e: Exception) {
             logger.log(Level.WARNING, "Failed to hook into TaxOffice", e)
+            null
+        }
+        votePoints = try {
+            PointsReader(plugin.javaClass.getMethod("getVotePointsManager").invoke(plugin))
+        } catch (e: NoSuchMethodException) {
+            if (useVotePoints) {
+                logger.warning("TaxOffice does not expose getVotePointsManager; vote-points requires TaxOffice 1.2.0 or later")
+            }
+            null
+        } catch (e: Exception) {
+            logger.log(Level.WARNING, "Failed to hook into TaxOffice vote points", e)
+            null
         }
     }
 
-    fun getPoints(uuid: UUID): Long? = try {
-        (getPoints?.invoke(manager, uuid) as? Number)?.toLong()
+    fun getPoints(uuid: UUID): Long? = readPoints(taxPoints, uuid, "tax")
+
+    fun getVotePoints(uuid: UUID): Long? = readPoints(votePoints, uuid, "vote")
+
+    private fun readPoints(reader: PointsReader?, uuid: UUID, type: String): Long? = try {
+        reader?.getPoints(uuid)
     } catch (e: Exception) {
-        logger.log(Level.WARNING, "Failed to get TaxOffice points of $uuid", e)
+        logger.log(Level.WARNING, "Failed to get TaxOffice $type points of $uuid", e)
         null
     }
 }
